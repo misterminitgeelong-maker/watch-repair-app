@@ -8,7 +8,14 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.vector.PathParser
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -131,7 +138,7 @@ fun LoginScreen(
             }
         }
         Spacer(Modifier.height(32.dp))
-        MainspringMark(ink, Modifier.size(52.dp).semantics { contentDescription = "Mainspring logo" })
+        MainspringMark(Modifier.size(84.dp).semantics { contentDescription = "Mainspring logo" })
         Spacer(Modifier.height(20.dp))
         val headingStyle = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp)
         if(state.sessionEnded) {
@@ -205,37 +212,64 @@ fun LoginScreen(
     }
 }
 
+/** Hour marks of the Mainspring badge, clockwise from 12: x1, y1, x2, y2, stroke width, alpha (badge viewBox units). */
+private val BadgeTicks = listOf(
+    floatArrayOf(118f, 31f, 118f, 42f, 2.5f, 1f), floatArrayOf(155f, 42f, 150f, 51f, 1f, 0.5f), floatArrayOf(182f, 68f, 174f, 73f, 1f, 0.5f),
+    floatArrayOf(181f, 105f, 192f, 105f, 2.5f, 1f), floatArrayOf(182f, 142f, 174f, 137f, 1f, 0.5f), floatArrayOf(155f, 168f, 150f, 159f, 1f, 0.5f),
+    floatArrayOf(118f, 168f, 118f, 179f, 2.5f, 1f), floatArrayOf(81f, 168f, 86f, 159f, 1f, 0.5f), floatArrayOf(54f, 142f, 62f, 137f, 1f, 0.5f),
+    floatArrayOf(44f, 105f, 55f, 105f, 2.5f, 1f), floatArrayOf(54f, 68f, 62f, 73f, 1f, 0.5f), floatArrayOf(81f, 42f, 86f, 51f, 1f, 0.5f),
+)
+
+/** The red half-spring from res/drawable/ic_launcher_vector.xml, drawn from the centre outward. */
+private const val BadgeSpringPath = "M 118 90 A 15 15 0 0 1 118 120 L 118 125 A 20 20 0 0 0 118 85 L 118 77 A 28 28 0 0 1 118 133 L 118 141 A 36 36 0 0 0 118 69 L 118 59 A 46 46 0 0 1 118 151"
+
 /**
- * Solid disc with a white mainspring coil: the sign-in mark. On first show the coil draws itself out from
- * the centre while turning, then settles with a small spring overshoot. Compose skips both animations when
- * the phone's animations are switched off, so the finished mark shows straight away.
+ * The real Mainspring badge (same geometry as the launcher icon), assembled on first show: the dial fades and
+ * grows in, the hour marks appear clockwise from 12, the red spring draws from the centre outward, and the centre
+ * pin pops in last. About 1.7 seconds in total. Compose skips animations when the phone's animations are switched
+ * off, so the finished badge shows straight away.
  */
 @Composable
-private fun MainspringMark(color: Color, modifier: Modifier = Modifier) {
-    val drawn = remember { Animatable(0f) }
-    val turn = remember { Animatable(-300f) }
+private fun MainspringMark(modifier: Modifier = Modifier) {
+    val dial = remember { Animatable(0f) }
+    val ticks = remember { Animatable(0f) }
+    val coil = remember { Animatable(0f) }
+    val pin = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        launch { drawn.animateTo(1f, tween(durationMillis = 1100, easing = FastOutSlowInEasing)) }
-        launch { turn.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessVeryLow)) }
+        launch { dial.animateTo(1f, tween(durationMillis = 300, easing = FastOutSlowInEasing)) }
+        launch { ticks.animateTo(1f, tween(durationMillis = 650, delayMillis = 150, easing = LinearEasing)) }
+        launch { coil.animateTo(1f, tween(durationMillis = 1000, delayMillis = 500, easing = FastOutSlowInEasing)) }
+        launch { delay(1350); pin.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow)) }
     }
+    val springPath = remember { PathParser().parsePathString(BadgeSpringPath).toPath() }
+    val measure = remember(springPath) { PathMeasure().apply { setPath(springPath, false) } }
+    val ink = Color(0xFF0A0A0A); val vermilion = Color(0xFFE8452A); val face = Color(0xFFF7F7F4)
+    val hub = Offset(118f, 105f)
     Canvas(modifier) {
-        val r = size.minDimension / 2f
-        drawCircle(color, r, center)
-        val coil = Path()
-        val turns = 2.4f
-        val steps = (90 * drawn.value).toInt()
-        if (steps < 1) return@Canvas
-        rotate(turn.value) {
-        for (i in 0..steps) {
-            // Positions use the full 90-step coil, so a part-drawn coil is the inner part of the finished one.
-            val t = i / 90f
-            val angle = t * turns * 2f * Math.PI.toFloat()
-            val radius = r * (0.12f + 0.58f * t)
-            val x = center.x + radius * kotlin.math.cos(angle)
-            val y = center.y + radius * kotlin.math.sin(angle)
-            if (i == 0) coil.moveTo(x, y) else coil.lineTo(x, y)
-        }
-        drawPath(coil, Color.White, style = Stroke(width = r * 0.11f, cap = StrokeCap.Round))
+        // The badge artwork lives in a 160-unit box offset by (38, 25); scale it to this canvas.
+        withTransform({ scale(size.minDimension / 160f, pivot = Offset.Zero); translate(-38f, -25f) }) {
+            val d = dial.value
+            if (d > 0f) scale(0.86f + 0.14f * d, pivot = hub) {
+                drawCircle(face, 74f, hub, alpha = d)
+                drawCircle(ink, 74f, hub, alpha = d, style = Stroke(2.5f))
+                drawCircle(ink, 63f, hub, alpha = 0.35f * d, style = Stroke(0.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2f, 4.6f))))
+            }
+            // 650 ms across the twelve marks: each starts 40 ms after the last and fades in over 200 ms.
+            val elapsed = ticks.value * 650f
+            BadgeTicks.forEachIndexed { i, t ->
+                val a = ((elapsed - i * 40f) / 200f).coerceIn(0f, 1f)
+                if (a > 0f) drawLine(ink, Offset(t[0], t[1]), Offset(t[2], t[3]), strokeWidth = t[4], cap = StrokeCap.Round, alpha = t[5] * a)
+            }
+            if (coil.value > 0f) {
+                val drawn = Path()
+                measure.getSegment(0f, measure.length * coil.value, drawn, true)
+                drawPath(drawn, vermilion, style = Stroke(width = 3f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            val p = pin.value
+            if (p > 0f) scale(p, pivot = hub) {
+                drawCircle(ink, 7f, hub)
+                drawCircle(vermilion, 3.5f, hub)
+            }
         }
     }
 }
