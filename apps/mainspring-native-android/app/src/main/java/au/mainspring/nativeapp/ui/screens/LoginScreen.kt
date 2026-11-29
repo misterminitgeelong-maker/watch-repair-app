@@ -16,8 +16,18 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.ceil
+import kotlin.math.exp
+import kotlin.math.round
+import kotlin.math.sin
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -139,7 +149,10 @@ fun LoginScreen(
             }
         }
         Spacer(Modifier.height(32.dp))
-        MainspringMark(Modifier.size(84.dp).semantics { contentDescription = "Mainspring logo" })
+        MainspringMark(
+            windNotches = password.length, signingIn = state.loading, failed = state.error != null,
+            modifier = Modifier.size(84.dp).semantics { contentDescription = "Mainspring logo" },
+        )
         Spacer(Modifier.height(20.dp))
         val headingStyle = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp)
         if(state.sessionEnded) {
@@ -228,11 +241,20 @@ private const val BadgeSpringPath = "M 118 90 A 15 15 0 0 1 118 120 L 118 125 A 
  * The real Mainspring badge (same geometry as the launcher icon), assembled on first show: the dial fades and
  * grows in, the hour marks appear clockwise from 12, the red spring draws from the centre outward while winding
  * one and a half turns around the pin, overshooting slightly and settling into place, and the centre pin pops in
- * last. About 2.5 seconds in total, most of it the spring. Compose skips animations when the phone's animations are switched off, so the
- * finished badge shows straight away.
+ * last. About 2.5 seconds in total, most of it the spring.
+ *
+ * After that it follows sign-in ("wind to start"):
+ * - each password character winds the spring back a notch (24 degrees) and draws it slightly tighter, with a
+ *   ratchet overshoot, a pin "click" and a light haptic tick;
+ * - while [signingIn], the spring lets go and spins (speeding up to 420 degrees a second) while a red mark runs
+ *   round the hour marks like a second hand;
+ * - when sign-in ends without an error the spring swings into its resting angle and the pin re-seats; when it
+ *   ends with an error ([failed]) it jolts to a stop with a short shudder and unwinds back to rest.
+ * With system animations switched off, none of this moves: the finished badge shows and the 12 o'clock mark
+ * lights while signing in.
  */
 @Composable
-private fun MainspringMark(modifier: Modifier = Modifier) {
+private fun MainspringMark(windNotches: Int, signingIn: Boolean, failed: Boolean, modifier: Modifier = Modifier) {
     val dial = remember { Animatable(0f) }
     val ticks = remember { Animatable(0f) }
     val coil = remember { Animatable(0f) }
@@ -247,6 +269,66 @@ private fun MainspringMark(modifier: Modifier = Modifier) {
         // 50 degrees past its resting angle, then settles.
         launch { delay(300); coilTurn.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = 25f)) }
         launch { delay(2300); pin.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow)) }
+    }
+
+    // Sign-in response, layered on top of the intro: [wind] adds to the intro turn, [tight] scales the spring
+    // about the pin, [click] scales the pin, and [lit] is the hour mark shown red while signing in (-1 for none).
+    val wind = remember { Animatable(0f) }
+    val tight = remember { Animatable(1f) }
+    val click = remember { Animatable(1f) }
+    var lit by remember { mutableIntStateOf(-1) }
+    var wasSigningIn by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
+    val context = LocalContext.current
+    // Hand-driven frame loops below don't follow the system animation scale on their own, so check it once.
+    val motionOff = remember {
+        android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+    LaunchedEffect(windNotches) {
+        if (signingIn) return@LaunchedEffect
+        val notches = windNotches.coerceAtMost(14)
+        if (notches > 0) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        launch { wind.animateTo(-notches * 24f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium)) }
+        launch { tight.animateTo(1f - notches.coerceAtMost(12) * 0.02f, spring(stiffness = Spring.StiffnessMedium)) }
+        if (notches > 0) launch { click.snapTo(1.18f); click.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium)) }
+    }
+    LaunchedEffect(signingIn) {
+        if (signingIn) {
+            wasSigningIn = true
+            launch { tight.animateTo(1f, tween(durationMillis = 400)) }
+            if (motionOff) { lit = 0; return@LaunchedEffect }
+            val base = wind.value
+            val start = withFrameNanos { it }
+            while (true) {
+                val t = (withFrameNanos { it } - start) / 1_000_000_000f
+                // Speeds up to 420 degrees a second over the first 0.35 s, then spins steadily until sign-in ends.
+                val turned = if (t < 0.35f) 420f * t * t / 0.7f else 420f * 0.175f + 420f * (t - 0.35f)
+                wind.snapTo(base + turned)
+                lit = (t * 10f).toInt() % 12
+            }
+        } else if (wasSigningIn) {
+            wasSigningIn = false
+            lit = -1
+            val from = wind.value
+            if (failed) {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                if (!motionOff) {
+                    // Jolt to a stop: a short, fast-decaying shudder about where it stopped.
+                    val start = withFrameNanos { it }
+                    while (true) {
+                        val t = (withFrameNanos { it } - start) / 1_000_000_000f
+                        if (t > 0.35f) break
+                        wind.snapTo(from + 7f * exp(-t / 0.08f) * sin(2f * PI.toFloat() * 16f * t))
+                    }
+                }
+                wind.animateTo(round(from / 360f) * 360f, tween(durationMillis = 600, easing = FastOutSlowInEasing))
+            } else {
+                launch { click.snapTo(0f); click.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow)) }
+                wind.animateTo(ceil(from / 360f) * 360f + 360f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow))
+            }
+            // Whole turns look identical, so drop them; the next keystroke winds from rest.
+            wind.snapTo(0f)
+        }
     }
     val springPath = remember { PathParser().parsePathString(BadgeSpringPath).toPath() }
     val measure = remember(springPath) { PathMeasure().apply { setPath(springPath, false) } }
@@ -263,18 +345,27 @@ private fun MainspringMark(modifier: Modifier = Modifier) {
             }
             // 425 ms across the twelve marks: each starts 25 ms after the last and fades in over 150 ms.
             val elapsed = ticks.value * 425f
+            val litMark = lit
             BadgeTicks.forEachIndexed { i, t ->
                 val a = ((elapsed - i * 25f) / 150f).coerceIn(0f, 1f)
-                if (a > 0f) drawLine(ink, Offset(t[0], t[1]), Offset(t[2], t[3]), strokeWidth = t[4], cap = StrokeCap.Round, alpha = t[5] * a)
+                val isLit = litMark >= 0 && i == litMark
+                val isTrail = litMark >= 0 && i == (litMark + 11) % 12
+                when {
+                    isLit -> drawLine(vermilion, Offset(t[0], t[1]), Offset(t[2], t[3]), strokeWidth = 3.2f, cap = StrokeCap.Round, alpha = a)
+                    isTrail -> drawLine(vermilion, Offset(t[0], t[1]), Offset(t[2], t[3]), strokeWidth = t[4], cap = StrokeCap.Round, alpha = 0.55f * a)
+                    a > 0f -> drawLine(ink, Offset(t[0], t[1]), Offset(t[2], t[3]), strokeWidth = t[4], cap = StrokeCap.Round, alpha = t[5] * a)
+                }
             }
             if (coil.value > 0f) {
                 val drawn = Path()
                 measure.getSegment(0f, measure.length * coil.value, drawn, true)
-                rotate(coilTurn.value, pivot = hub) {
-                    drawPath(drawn, vermilion, style = Stroke(width = 3f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                rotate(coilTurn.value + wind.value, pivot = hub) {
+                    scale(tight.value, pivot = hub) {
+                        drawPath(drawn, vermilion, style = Stroke(width = 3f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    }
                 }
             }
-            val p = pin.value
+            val p = pin.value * click.value
             if (p > 0f) scale(p, pivot = hub) {
                 drawCircle(ink, 7f, hub)
                 drawCircle(vermilion, 3.5f, hub)
