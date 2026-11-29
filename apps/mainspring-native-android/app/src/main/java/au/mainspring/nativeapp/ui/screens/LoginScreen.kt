@@ -1,7 +1,15 @@
 package au.mainspring.nativeapp.ui.screens
 
 import au.mainspring.nativeapp.ui.PrimaryAction as Button
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.drawscope.rotate
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -197,16 +205,30 @@ fun LoginScreen(
     }
 }
 
-/** Solid disc with a white mainspring coil: the sign-in mark. */
+/**
+ * Solid disc with a white mainspring coil: the sign-in mark. On first show the coil draws itself out from
+ * the centre while turning, then settles with a small spring overshoot. Compose skips both animations when
+ * the phone's animations are switched off, so the finished mark shows straight away.
+ */
 @Composable
 private fun MainspringMark(color: Color, modifier: Modifier = Modifier) {
+    val drawn = remember { Animatable(0f) }
+    val turn = remember { Animatable(-300f) }
+    LaunchedEffect(Unit) {
+        launch { drawn.animateTo(1f, tween(durationMillis = 1100, easing = FastOutSlowInEasing)) }
+        launch { turn.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessVeryLow)) }
+    }
     Canvas(modifier) {
         val r = size.minDimension / 2f
         drawCircle(color, r, center)
         val coil = Path()
-        val turns = 2.4f; val steps = 90
+        val turns = 2.4f
+        val steps = (90 * drawn.value).toInt()
+        if (steps < 1) return@Canvas
+        rotate(turn.value) {
         for (i in 0..steps) {
-            val t = i / steps.toFloat()
+            // Positions use the full 90-step coil, so a part-drawn coil is the inner part of the finished one.
+            val t = i / 90f
             val angle = t * turns * 2f * Math.PI.toFloat()
             val radius = r * (0.12f + 0.58f * t)
             val x = center.x + radius * kotlin.math.cos(angle)
@@ -214,6 +236,7 @@ private fun MainspringMark(color: Color, modifier: Modifier = Modifier) {
             if (i == 0) coil.moveTo(x, y) else coil.lineTo(x, y)
         }
         drawPath(coil, Color.White, style = Stroke(width = r * 0.11f, cap = StrokeCap.Round))
+        }
     }
 }
 
