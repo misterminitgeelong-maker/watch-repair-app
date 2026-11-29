@@ -12,6 +12,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
@@ -225,21 +226,25 @@ private const val BadgeSpringPath = "M 118 90 A 15 15 0 0 1 118 120 L 118 125 A 
 
 /**
  * The real Mainspring badge (same geometry as the launcher icon), assembled on first show: the dial fades and
- * grows in, the hour marks appear clockwise from 12, the red spring draws from the centre outward, and the centre
- * pin pops in last. About 1.7 seconds in total. Compose skips animations when the phone's animations are switched
- * off, so the finished badge shows straight away.
+ * grows in, the hour marks appear clockwise from 12, the red spring draws from the centre outward while winding
+ * one and a half turns around the pin, overshooting slightly and settling into place, and the centre pin pops in
+ * last. About 2 seconds in total. Compose skips animations when the phone's animations are switched off, so the
+ * finished badge shows straight away.
  */
 @Composable
 private fun MainspringMark(modifier: Modifier = Modifier) {
     val dial = remember { Animatable(0f) }
     val ticks = remember { Animatable(0f) }
     val coil = remember { Animatable(0f) }
+    val coilTurn = remember { Animatable(-540f) }
     val pin = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         launch { dial.animateTo(1f, tween(durationMillis = 300, easing = FastOutSlowInEasing)) }
         launch { ticks.animateTo(1f, tween(durationMillis = 650, delayMillis = 150, easing = LinearEasing)) }
-        launch { coil.animateTo(1f, tween(durationMillis = 1000, delayMillis = 500, easing = FastOutSlowInEasing)) }
-        launch { delay(1350); pin.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow)) }
+        launch { coil.animateTo(1f, tween(durationMillis = 1100, delayMillis = 500, easing = FastOutSlowInEasing)) }
+        // Damping 0.6 on a very soft spring: the coil swings about 50 degrees past its resting angle, then settles.
+        launch { delay(500); coilTurn.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessVeryLow)) }
+        launch { delay(1700); pin.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow)) }
     }
     val springPath = remember { PathParser().parsePathString(BadgeSpringPath).toPath() }
     val measure = remember(springPath) { PathMeasure().apply { setPath(springPath, false) } }
@@ -263,7 +268,9 @@ private fun MainspringMark(modifier: Modifier = Modifier) {
             if (coil.value > 0f) {
                 val drawn = Path()
                 measure.getSegment(0f, measure.length * coil.value, drawn, true)
-                drawPath(drawn, vermilion, style = Stroke(width = 3f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                rotate(coilTurn.value, pivot = hub) {
+                    drawPath(drawn, vermilion, style = Stroke(width = 3f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
             }
             val p = pin.value
             if (p > 0f) scale(p, pivot = hub) {
