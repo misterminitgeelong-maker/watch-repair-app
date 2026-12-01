@@ -17254,6 +17254,583 @@
         }
       }
     },
+    "/v1/public/shop-login/shop/{shop_number}": {
+      "get": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "Shop For Sign In",
+        "description": "Shop name for the sign-in page the till QR opens. Only shops that have\nstaff mobiles registered answer; the name is the shop's public trading name.",
+        "operationId": "shop_for_sign_in_v1_public_shop_login_shop__shop_number__get",
+        "parameters": [
+          {
+            "name": "shop_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shop Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopInfoOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/shop-login/request-code": {
+      "post": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "Request Code",
+        "description": "Text a code to a registered mobile. Always answers the same, so it can't be\nused to learn which numbers are registered.",
+        "operationId": "request_code_v1_public_shop_login_request_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestCodeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/shop-login/verify": {
+      "post": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "Verify Code",
+        "description": "Exchange the texted code for a 30-day session.",
+        "operationId": "verify_code_v1_public_shop_login_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCodeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/shop-login/join-request": {
+      "post": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "Request To Join",
+        "description": "An unrecognised mobile asks to be added. Registered staff at that shop are\ntexted a one-tap approve link; the Support office sees it too. Always answers\nthe same, so it can't be used to probe shops or numbers.",
+        "operationId": "request_to_join_v1_public_shop_login_join_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/shop-login/join/{token}": {
+      "get": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "Join Request Info",
+        "operationId": "join_request_info_v1_public_shop_login_join__token__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinRequestInfo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/shop-login/join/{token}/{decision}": {
+      "post": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "Decide Join Request",
+        "description": "A registered colleague taps approve or deny on the link texted to them.",
+        "operationId": "decide_join_request_v1_public_shop_login_join__token___decision__post",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          },
+          {
+            "name": "decision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinRequestInfo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/parent-accounts/me/sites/{tenant_id}/staff-phones": {
+      "get": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "List Staff Phones",
+        "operationId": "list_staff_phones_v1_parent_accounts_me_sites__tenant_id__staff_phones_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffPhoneRead"
+                  },
+                  "title": "Response List Staff Phones V1 Parent Accounts Me Sites  Tenant Id  Staff Phones Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "Add Staff Phone",
+        "operationId": "add_staff_phone_v1_parent_accounts_me_sites__tenant_id__staff_phones_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPhoneCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPhoneRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/parent-accounts/me/sites/{tenant_id}/staff-phones/{phone_id}": {
+      "delete": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "Remove Staff Phone",
+        "operationId": "remove_staff_phone_v1_parent_accounts_me_sites__tenant_id__staff_phones__phone_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          },
+          {
+            "name": "phone_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Phone Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/parent-accounts/me/shop-staff-phones/import": {
+      "post": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "Import Staff Phones",
+        "description": "Bulk-load staff mobiles from a CSV with columns shop_number, name, mobile\n(one row per person). Rows that can't be added are reported, the rest are kept.",
+        "operationId": "import_staff_phones_v1_parent_accounts_me_shop_staff_phones_import_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_staff_phones_v1_parent_accounts_me_shop_staff_phones_import_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffImportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/parent-accounts/me/sites/{tenant_id}/staff-join-requests": {
+      "get": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "List Join Requests",
+        "operationId": "list_join_requests_v1_parent_accounts_me_sites__tenant_id__staff_join_requests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JoinRequestRead"
+                  },
+                  "title": "Response List Join Requests V1 Parent Accounts Me Sites  Tenant Id  Staff Join Requests Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/parent-accounts/me/sites/{tenant_id}/staff-join-requests/{request_id}/{decision}": {
+      "post": {
+        "tags": [
+          "shop-staff-login"
+        ],
+        "summary": "Decide Join Request Hq",
+        "operationId": "decide_join_request_hq_v1_parent_accounts_me_sites__tenant_id__staff_join_requests__request_id___decision__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          },
+          {
+            "name": "decision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/platform-admin/hq-owners": {
       "get": {
         "tags": [
@@ -30237,6 +30814,20 @@
         ],
         "title": "Body_import_shops_from_xlsx_v1_parent_accounts_me_import_shops_post"
       },
+      "Body_import_staff_phones_v1_parent_accounts_me_shop_staff_phones_import_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_staff_phones_v1_parent_accounts_me_shop_staff_phones_import_post"
+      },
       "Body_import_stock_master_v1_stock_import_post": {
         "properties": {
           "file": {
@@ -35933,6 +36524,93 @@
         ],
         "title": "JobThreadMessage",
         "description": "Unified view of a job's message thread: manual outbound, customer inbound, and automated system SMS."
+      },
+      "JoinRequestBody": {
+        "properties": {
+          "shop_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Shop Number"
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 6,
+            "title": "Mobile"
+          },
+          "full_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Full Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shop_number",
+          "mobile",
+          "full_name"
+        ],
+        "title": "JoinRequestBody"
+      },
+      "JoinRequestInfo": {
+        "properties": {
+          "shop_name": {
+            "type": "string",
+            "title": "Shop Name"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "mobile": {
+            "type": "string",
+            "title": "Mobile"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shop_name",
+          "full_name",
+          "mobile",
+          "status"
+        ],
+        "title": "JoinRequestInfo"
+      },
+      "JoinRequestRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "mobile": {
+            "type": "string",
+            "title": "Mobile"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "full_name",
+          "mobile",
+          "created_at"
+        ],
+        "title": "JoinRequestRead"
       },
       "KeyEnquiryBody": {
         "properties": {
@@ -45008,6 +45686,28 @@
         ],
         "title": "RepairQueueDayUpsert"
       },
+      "RequestCodeBody": {
+        "properties": {
+          "shop_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Shop Number"
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 6,
+            "title": "Mobile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shop_number",
+          "mobile"
+        ],
+        "title": "RequestCodeBody"
+      },
       "ResendNotificationRequest": {
         "properties": {
           "event_type": {
@@ -47363,6 +48063,24 @@
         "type": "object",
         "title": "ShopIdentityUpdate"
       },
+      "ShopInfoOut": {
+        "properties": {
+          "shop_number": {
+            "type": "string",
+            "title": "Shop Number"
+          },
+          "shop_name": {
+            "type": "string",
+            "title": "Shop Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shop_number",
+          "shop_name"
+        ],
+        "title": "ShopInfoOut"
+      },
       "ShopMobileBookingCreate": {
         "properties": {
           "suburb": {
@@ -48343,6 +49061,87 @@
           "limit_reached"
         ],
         "title": "SmsUsageRead"
+      },
+      "StaffImportResponse": {
+        "properties": {
+          "added": {
+            "type": "integer",
+            "title": "Added",
+            "default": 0
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped",
+            "default": 0
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "title": "StaffImportResponse"
+      },
+      "StaffPhoneCreate": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Full Name"
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 6,
+            "title": "Mobile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_name",
+          "mobile"
+        ],
+        "title": "StaffPhoneCreate"
+      },
+      "StaffPhoneRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "mobile": {
+            "type": "string",
+            "title": "Mobile"
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "full_name",
+          "mobile"
+        ],
+        "title": "StaffPhoneRead"
       },
       "StockImportSummaryResponse": {
         "properties": {
@@ -50046,6 +50845,35 @@
           "code"
         ],
         "title": "VerifyBody"
+      },
+      "VerifyCodeBody": {
+        "properties": {
+          "shop_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Shop Number"
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 6,
+            "title": "Mobile"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 4,
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shop_number",
+          "mobile",
+          "code"
+        ],
+        "title": "VerifyCodeBody"
       },
       "VswtAnnotationUpdate": {
         "properties": {

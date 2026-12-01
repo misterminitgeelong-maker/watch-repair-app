@@ -5522,6 +5522,217 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/shop-login/shop/{shop_number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Shop For Sign In
+         * @description Shop name for the sign-in page the till QR opens. Only shops that have
+         *     staff mobiles registered answer; the name is the shop's public trading name.
+         */
+        get: operations["shop_for_sign_in_v1_public_shop_login_shop__shop_number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/shop-login/request-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Code
+         * @description Text a code to a registered mobile. Always answers the same, so it can't be
+         *     used to learn which numbers are registered.
+         */
+        post: operations["request_code_v1_public_shop_login_request_code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/shop-login/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Code
+         * @description Exchange the texted code for a 30-day session.
+         */
+        post: operations["verify_code_v1_public_shop_login_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/shop-login/join-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request To Join
+         * @description An unrecognised mobile asks to be added. Registered staff at that shop are
+         *     texted a one-tap approve link; the Support office sees it too. Always answers
+         *     the same, so it can't be used to probe shops or numbers.
+         */
+        post: operations["request_to_join_v1_public_shop_login_join_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/shop-login/join/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Join Request Info */
+        get: operations["join_request_info_v1_public_shop_login_join__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/shop-login/join/{token}/{decision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Join Request
+         * @description A registered colleague taps approve or deny on the link texted to them.
+         */
+        post: operations["decide_join_request_v1_public_shop_login_join__token___decision__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/parent-accounts/me/sites/{tenant_id}/staff-phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Staff Phones */
+        get: operations["list_staff_phones_v1_parent_accounts_me_sites__tenant_id__staff_phones_get"];
+        put?: never;
+        /** Add Staff Phone */
+        post: operations["add_staff_phone_v1_parent_accounts_me_sites__tenant_id__staff_phones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/parent-accounts/me/sites/{tenant_id}/staff-phones/{phone_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Staff Phone */
+        delete: operations["remove_staff_phone_v1_parent_accounts_me_sites__tenant_id__staff_phones__phone_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/parent-accounts/me/shop-staff-phones/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Staff Phones
+         * @description Bulk-load staff mobiles from a CSV with columns shop_number, name, mobile
+         *     (one row per person). Rows that can't be added are reported, the rest are kept.
+         */
+        post: operations["import_staff_phones_v1_parent_accounts_me_shop_staff_phones_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/parent-accounts/me/sites/{tenant_id}/staff-join-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Join Requests */
+        get: operations["list_join_requests_v1_parent_accounts_me_sites__tenant_id__staff_join_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/parent-accounts/me/sites/{tenant_id}/staff-join-requests/{request_id}/{decision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Join Request Hq */
+        post: operations["decide_join_request_hq_v1_parent_accounts_me_sites__tenant_id__staff_join_requests__request_id___decision__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/platform-admin/hq-owners": {
         parameters: {
             query?: never;
@@ -9600,6 +9811,14 @@ export interface components {
              */
             file: string;
         };
+        /** Body_import_staff_phones_v1_parent_accounts_me_shop_staff_phones_import_post */
+        Body_import_staff_phones_v1_parent_accounts_me_shop_staff_phones_import_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_import_stock_master_v1_stock_import_post */
         Body_import_stock_master_v1_stock_import_post: {
             /**
@@ -11504,6 +11723,43 @@ export interface components {
             event?: string | null;
             /** Status */
             status?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** JoinRequestBody */
+        JoinRequestBody: {
+            /** Shop Number */
+            shop_number: string;
+            /** Mobile */
+            mobile: string;
+            /** Full Name */
+            full_name: string;
+        };
+        /** JoinRequestInfo */
+        JoinRequestInfo: {
+            /** Shop Name */
+            shop_name: string;
+            /** Full Name */
+            full_name: string;
+            /** Mobile */
+            mobile: string;
+            /** Status */
+            status: string;
+        };
+        /** JoinRequestRead */
+        JoinRequestRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string;
+            /** Mobile */
+            mobile: string;
             /**
              * Created At
              * Format: date-time
@@ -14625,6 +14881,13 @@ export interface components {
             queue_order_ids?: string[];
             stats?: components["schemas"]["RepairQueueDayStats"];
         };
+        /** RequestCodeBody */
+        RequestCodeBody: {
+            /** Shop Number */
+            shop_number: string;
+            /** Mobile */
+            mobile: string;
+        };
         /** ResendNotificationRequest */
         ResendNotificationRequest: {
             /** Event Type */
@@ -15388,6 +15651,13 @@ export interface components {
             /** Timezone */
             timezone?: string | null;
         };
+        /** ShopInfoOut */
+        ShopInfoOut: {
+            /** Shop Number */
+            shop_number: string;
+            /** Shop Name */
+            shop_name: string;
+        };
         /** ShopMobileBookingCreate */
         ShopMobileBookingCreate: {
             /** Suburb */
@@ -15746,6 +16016,42 @@ export interface components {
              * @default false
              */
             enforced: boolean;
+        };
+        /** StaffImportResponse */
+        StaffImportResponse: {
+            /**
+             * Added
+             * @default 0
+             */
+            added: number;
+            /**
+             * Skipped
+             * @default 0
+             */
+            skipped: number;
+            /** Errors */
+            errors?: string[];
+        };
+        /** StaffPhoneCreate */
+        StaffPhoneCreate: {
+            /** Full Name */
+            full_name: string;
+            /** Mobile */
+            mobile: string;
+        };
+        /** StaffPhoneRead */
+        StaffPhoneRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string;
+            /** Mobile */
+            mobile: string;
+            /** Last Login At */
+            last_login_at?: string | null;
         };
         /** StockImportSummaryResponse */
         StockImportSummaryResponse: {
@@ -16361,6 +16667,15 @@ export interface components {
         VerifyBody: {
             /** Phone */
             phone: string;
+            /** Code */
+            code: string;
+        };
+        /** VerifyCodeBody */
+        VerifyCodeBody: {
+            /** Shop Number */
+            shop_number: string;
+            /** Mobile */
+            mobile: string;
             /** Code */
             code: string;
         };
@@ -26895,6 +27210,390 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    shop_for_sign_in_v1_public_shop_login_shop__shop_number__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopInfoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_code_v1_public_shop_login_request_code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCodeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_code_v1_public_shop_login_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyCodeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_to_join_v1_public_shop_login_join_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinRequestBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_request_info_v1_public_shop_login_join__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinRequestInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_join_request_v1_public_shop_login_join__token___decision__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+                decision: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinRequestInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_staff_phones_v1_parent_accounts_me_sites__tenant_id__staff_phones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPhoneRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_staff_phone_v1_parent_accounts_me_sites__tenant_id__staff_phones_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPhoneCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPhoneRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_staff_phone_v1_parent_accounts_me_sites__tenant_id__staff_phones__phone_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+                phone_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_staff_phones_v1_parent_accounts_me_shop_staff_phones_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_staff_phones_v1_parent_accounts_me_shop_staff_phones_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffImportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_join_requests_v1_parent_accounts_me_sites__tenant_id__staff_join_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinRequestRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_join_request_hq_v1_parent_accounts_me_sites__tenant_id__staff_join_requests__request_id___decision__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+                request_id: string;
+                decision: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
