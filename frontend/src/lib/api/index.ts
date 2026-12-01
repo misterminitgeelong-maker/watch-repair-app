@@ -629,6 +629,79 @@ export const completeShopOwnerInvite = (
     refresh_expires_in_seconds?: number
   }>(`/public/shop-invite/${token}/complete`, payload)
 
+// --- Shop staff sign-in: shop number + registered mobile + texted code -----------
+export interface ShopLoginInfo {
+  shop_number: string
+  shop_name: string
+}
+export const getShopLoginInfo = (shopNumber: string) =>
+  api.get<ShopLoginInfo>(`/public/shop-login/shop/${encodeURIComponent(shopNumber)}`)
+export const requestShopLoginCode = (shopNumber: string, mobile: string) =>
+  api.post<{ sent: boolean; expires_minutes: number }>('/public/shop-login/request-code', {
+    shop_number: shopNumber,
+    mobile,
+  })
+export const verifyShopLoginCode = (shopNumber: string, mobile: string, code: string) =>
+  api.post<{
+    access_token: string
+    token_type: string
+    expires_in_seconds: number
+    refresh_token?: string
+    refresh_expires_in_seconds?: number
+  }>('/public/shop-login/verify', { shop_number: shopNumber, mobile, code })
+
+export const requestToJoinShop = (shopNumber: string, mobile: string, fullName: string) =>
+  api.post<{ requested: boolean }>('/public/shop-login/join-request', {
+    shop_number: shopNumber,
+    mobile,
+    full_name: fullName,
+  })
+export interface ShopJoinRequestInfo {
+  shop_name: string
+  full_name: string
+  mobile: string
+  status: string
+}
+export const getShopJoinRequest = (token: string) =>
+  api.get<ShopJoinRequestInfo>(`/public/shop-login/join/${token}`)
+export const decideShopJoinRequest = (token: string, decision: 'approve' | 'deny') =>
+  api.post<ShopJoinRequestInfo>(`/public/shop-login/join/${token}/${decision}`)
+export interface ShopStaffJoinRequest {
+  id: string
+  full_name: string
+  mobile: string
+  created_at: string
+}
+export const listShopStaffJoinRequests = (tenantId: string) =>
+  api.get<ShopStaffJoinRequest[]>(`/parent-accounts/me/sites/${tenantId}/staff-join-requests`)
+export const decideShopStaffJoinRequestHq = (tenantId: string, id: string, decision: 'approve' | 'deny') =>
+  api.post(`/parent-accounts/me/sites/${tenantId}/staff-join-requests/${id}/${decision}`)
+
+export interface ShopStaffPhone {
+  id: string
+  full_name: string
+  mobile: string
+  last_login_at?: string | null
+}
+export const listShopStaffPhones = (tenantId: string) =>
+  api.get<ShopStaffPhone[]>(`/parent-accounts/me/sites/${tenantId}/staff-phones`)
+export const addShopStaffPhone = (tenantId: string, payload: { full_name: string; mobile: string }) =>
+  api.post<ShopStaffPhone>(`/parent-accounts/me/sites/${tenantId}/staff-phones`, payload)
+export const removeShopStaffPhone = (tenantId: string, phoneId: string) =>
+  api.delete(`/parent-accounts/me/sites/${tenantId}/staff-phones/${phoneId}`)
+export interface ShopStaffImportResult {
+  added: number
+  skipped: number
+  errors: string[]
+}
+export const importShopStaffPhones = (file: File) => {
+  const form = new FormData()
+  form.append('file', file)
+  return api.post<ShopStaffImportResult>('/parent-accounts/me/shop-staff-phones/import', form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
+
 export interface ShopBookingUsageShop {
   tenant_id: string
   tenant_name: string

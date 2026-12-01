@@ -7,6 +7,8 @@ import { useRegions } from '@/components/minit/MinitNetworkPanels'
 import { LoadError } from '@/components/minit/LoadError'
 import { MinitShopImport } from '@/components/MinitShopImport'
 import { MinitDirectoryImport } from '@/components/MinitDirectoryImport'
+import { MinitStaffImport } from '@/components/MinitStaffImport'
+import { ShopStaffPhones } from '@/components/minit/ShopStaffPhones'
 import { Button, Card, Input, PageHeader, Select } from '@/components/ui'
 
 /** TSS region display order (matches import). */
@@ -60,7 +62,8 @@ function groupByArea(shops: ParentAccountSite[]): { area: string; shops: ParentA
     })
 }
 
-function ShopRow({ site }: { site: ParentAccountSite }) {
+function ShopRow({ site, staff = false }: { site: ParentAccountSite; staff?: boolean }) {
+  const [showStaff, setShowStaff] = useState(false)
   return (
     <div
       className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 rounded-md"
@@ -77,6 +80,18 @@ function ShopRow({ site }: { site: ParentAccountSite }) {
           {site.area?.trim() ? `${site.area} · ` : ''}{site.region?.trim() ? `${site.region} · ` : ''}{site.tenant_slug}
         </p>
       </div>
+      {staff && (
+        <button
+          type="button"
+          className="text-xs underline"
+          style={{ color: 'var(--ms-accent)' }}
+          aria-expanded={showStaff}
+          onClick={() => setShowStaff((v) => !v)}
+        >
+          Staff mobiles
+        </button>
+      )}
+      {staff && showStaff && <ShopStaffPhones site={site} />}
     </div>
   )
 }
@@ -170,7 +185,7 @@ function RegionShopsCard({
 
       <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2" role="tabpanel" aria-label={safeActiveArea}>
         {visibleShops.map(site => (
-          <ShopRow key={site.tenant_id} site={site} />
+          <ShopRow key={site.tenant_id} site={site} staff />
         ))}
       </div>
     </Card>
@@ -249,6 +264,7 @@ export default function MinitShopsPage() {
               <Button variant="secondary">Manage shops</Button>
             </Link>
             <MinitShopImport />
+            <MinitStaffImport />
             <MinitDirectoryImport />
           </div>
         }

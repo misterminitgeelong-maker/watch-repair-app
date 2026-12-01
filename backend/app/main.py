@@ -56,6 +56,7 @@ from .routes.parent_accounts import link_requests_router as network_link_request
 from .routes.parent_accounts import router as parent_accounts_router
 from .routes.hq_account_support import router as hq_account_support_router
 from .routes.shop_owner_invites import router as shop_owner_invites_router
+from .routes.shop_staff_login import hq_router as shop_staff_hq_router, public_router as shop_staff_login_router
 from .routes.hq_owner_invites import router as hq_owner_invites_router
 from .routes.platform_hqs import router as platform_hqs_router
 from .routes.hq_config import router as hq_config_router
@@ -588,6 +589,8 @@ app.include_router(parent_accounts_router)
 app.include_router(hq_account_support_router)
 app.include_router(network_link_requests_router)
 app.include_router(shop_owner_invites_router)
+app.include_router(shop_staff_login_router)
+app.include_router(shop_staff_hq_router)
 app.include_router(hq_owner_invites_router)
 app.include_router(platform_hqs_router)
 app.include_router(hq_config_router)

@@ -1,6 +1,7 @@
 """SQLModel table definitions (table=True)."""
 from datetime import date, datetime, timezone
 from typing import Any, Literal, Optional
+import secrets
 from uuid import UUID, uuid4
 from pydantic import field_serializer
 from sqlalchemy import CheckConstraint, Index, UniqueConstraint, event, text
@@ -401,6 +402,75 @@ class ShopOwnerInvite(SQLModel, table=True):
     completed_at: Optional[datetime] = None
     #: Set when the reminder sweep re-sent the link shortly before expiry.
     reminder_sent_at: Optional[datetime] = None
+
+class ShopStaffPhone(SQLModel, table=True):
+    """A mobile number registered to a shop's booking account.
+
+    Shop staff sign in by shop number + this mobile + a texted 6-digit code (see
+    ``routes/shop_staff_login.py``). Each number is one person (up to three per
+    shop) backed by its own ``User`` row, so bookings show who made them. The
+    shop number alone never opens an account: the code goes to this phone.
+    """
+
+    __table_args__ = (UniqueConstraint("tenant_id", "phone", name="uq_shopstaffphone_tenant_phone"),)
+
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
+    tenant_id: UUID = Field(index=True, foreign_key="tenant.id", ondelete="CASCADE")
+    #: Normalised local form (``normalize_phone``), e.g. 0412345678.
+    phone: str = Field(max_length=40, index=True)
+    full_name: str = Field(max_length=200)
+    user_id: Optional[UUID] = Field(default=None, foreign_key="user.id", ondelete="SET NULL")
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_by_user_id: Optional[UUID] = Field(default=None, foreign_key="user.id", ondelete="SET NULL")
+    last_login_at: Optional[datetime] = None
+    #: Failed code attempts across codes since the last good sign-in (lockout).
+    failed_attempts: int = 0
+    locked_until: Optional[datetime] = None
+
+
+class ShopStaffOtp(SQLModel, table=True):
+    """A one-time sign-in code texted to a registered shop staff mobile."""
+
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
+    tenant_id: UUID = Field(index=True, foreign_key="tenant.id", ondelete="CASCADE")
+    staff_phone_id: UUID = Field(index=True, foreign_key="shopstaffphone.id", ondelete="CASCADE")
+    code_hash: str = Field(max_length=128)
+    attempts: int = 0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    expires_at: datetime
+    consumed_at: Optional[datetime] = None
+
+
+class ShopStaffJoinRequest(SQLModel, table=True):
+    """Someone at the till asked to add their mobile to the shop's sign-in.
+
+    Registered staff are texted a one-tap approve link (one token each, so we
+    know who approved); the Support office can also decide it. Nothing opens
+    until a person approves.
+    """
+
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
+    tenant_id: UUID = Field(index=True, foreign_key="tenant.id", ondelete="CASCADE")
+    phone: str = Field(max_length=40, index=True)
+    full_name: str = Field(max_length=200)
+    status: str = Field(default="pending", index=True)  # pending | approved | denied | expired
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    expires_at: datetime
+    decided_at: Optional[datetime] = None
+    #: Who decided: a registered staff member's name, or the Support office user's email.
+    decided_by: Optional[str] = Field(default=None, max_length=300)
+
+
+class ShopStaffJoinApprover(SQLModel, table=True):
+    """The one-tap link texted to one registered staff member for a join request."""
+
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
+    tenant_id: UUID = Field(index=True, foreign_key="tenant.id", ondelete="CASCADE")
+    request_id: UUID = Field(index=True, foreign_key="shopstaffjoinrequest.id", ondelete="CASCADE")
+    staff_phone_id: UUID = Field(foreign_key="shopstaffphone.id", ondelete="CASCADE")
+    token: str = Field(default_factory=lambda: secrets.token_urlsafe(24), index=True, unique=True)
+
 
 class ParentLinkRequest(SQLModel, table=True):
     """HQ asking to add an existing shop to its network, pending the shop's say-so.
