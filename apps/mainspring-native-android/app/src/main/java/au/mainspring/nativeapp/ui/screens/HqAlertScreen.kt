@@ -1,5 +1,6 @@
 package au.mainspring.nativeapp.ui.screens
 
+import au.mainspring.nativeapp.ui.MainspringLoader
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,7 +27,7 @@ import au.mainspring.nativeapp.userMessage
     Scaffold(topBar = { au.mainspring.nativeapp.ui.AtelierTopAppBar(title = { Text("Message from Support Office") }, navigationIcon = { au.mainspring.nativeapp.ui.BackButton(onClick = onBack) }) }) { padding ->
         Column(Modifier.padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             event?.let { Text(it.eventSummary, style = MaterialTheme.typography.bodyLarge); Text(au.mainspring.nativeapp.ui.formatShopDate(it.createdAt)) }
-            if(event == null && error == null) CircularProgressIndicator()
+            if(event == null && error == null) MainspringLoader(size = 56.dp)
             error?.let { au.mainspring.nativeapp.ui.ErrorBanner(it) }
         }
     }

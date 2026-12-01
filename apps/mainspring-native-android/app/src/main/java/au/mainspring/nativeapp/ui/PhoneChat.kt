@@ -91,7 +91,7 @@ import java.util.Locale
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant))
             FilledIconButton(onSend, enabled = enabled && sendEnabled && !sending,
                 modifier = sendModifier.size(48.dp).semantics { contentDescription = sendDescription }, shape = CircleShape) {
-                if(sending) CircularProgressIndicator(Modifier.size(21.dp), strokeWidth = 2.dp)
+                if(sending) MainspringLoader(size = 21.dp)
                 else Text("↑", fontSize = 26.sp)
             }
         }

@@ -1,5 +1,6 @@
 package au.mainspring.nativeapp.ui.screens
 
+import au.mainspring.nativeapp.ui.MainspringLoader
 import au.mainspring.nativeapp.ui.SecondaryAction as OutlinedButton
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -24,7 +25,7 @@ fun QuoteSignatureScreen(jobId: String, quoteId: String, onBack: () -> Unit,
     val state by model.state.collectAsStateWithLifecycle()
     Scaffold(topBar = { au.mainspring.nativeapp.ui.AtelierTopAppBar(title = { Text("Customer signature") }, navigationIcon = { au.mainspring.nativeapp.ui.BackButton(onBack) }) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if(state.loading) CircularProgressIndicator()
+            if(state.loading) MainspringLoader(size = 56.dp)
             state.error?.let { au.mainspring.nativeapp.ui.ErrorBanner(it) }
             state.quote?.let { quote ->
                 if(au.mainspring.nativeapp.ui.LocalCalibre.current) au.mainspring.nativeapp.ui.MonoLabel("Signature / ${quote.status}")

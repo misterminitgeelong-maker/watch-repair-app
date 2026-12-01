@@ -1,5 +1,6 @@
 package au.mainspring.nativeapp.ui.screens
 
+import au.mainspring.nativeapp.ui.MainspringLoader
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -198,7 +199,7 @@ private enum class QueuePanel { Note, NoUpdate, MoveWithNote, LogWork, ResetDay 
     var panel by rememberSaveable { mutableStateOf<QueuePanel?>(null) }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     when {
-        s.loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(Modifier.testTag("queue-loading")) }
+        s.loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { MainspringLoader(Modifier.testTag("queue-loading"), size = 64.dp) }
         s.error != null && s.total == 0 && s.queue.isEmpty() && !s.filters.active -> Column(Modifier.fillMaxWidth().padding(16.dp).testTag("queue-load-error"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(s.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             OutlinedButton(onClick = a.refresh, modifier = Modifier.heightIn(min = 48.dp).testTag("queue-retry")) { Text("Retry") }

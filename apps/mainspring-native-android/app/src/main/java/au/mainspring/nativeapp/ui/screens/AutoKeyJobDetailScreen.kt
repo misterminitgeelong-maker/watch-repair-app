@@ -1,5 +1,6 @@
 package au.mainspring.nativeapp.ui.screens
 
+import au.mainspring.nativeapp.ui.MainspringLoader
 import au.mainspring.nativeapp.ui.SecondaryAction as OutlinedButton
 import au.mainspring.nativeapp.ui.PrimaryAction as Button
 import android.content.Intent
@@ -103,7 +104,7 @@ import au.mainspring.nativeapp.api.*
             }
         }) {padding ->
         when {
-            state.loading && j==null -> CircularProgressIndicator(Modifier.padding(padding).padding(24.dp))
+            state.loading && j==null -> MainspringLoader(Modifier.padding(padding).padding(24.dp), size = 56.dp)
             j==null -> Column(Modifier.padding(padding).padding(16.dp)) {Text(state.error ?: "Job unavailable",color=MaterialTheme.colorScheme.error);OutlinedButton(vm::load) {Text("Retry")}}
             else -> Column(Modifier.fillMaxSize().padding(padding)) {
                 if(state.offlineSnapshot) Surface(color=MaterialTheme.colorScheme.secondaryContainer) {

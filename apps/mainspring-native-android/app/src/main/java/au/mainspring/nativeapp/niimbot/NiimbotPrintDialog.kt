@@ -1,5 +1,6 @@
 package au.mainspring.nativeapp.niimbot
 
+import au.mainspring.nativeapp.ui.MainspringLoader
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -154,7 +154,7 @@ fun NiimbotPrintDialog(labels: List<NiimbotLabelData>, onDismiss: () -> Unit, au
                     is NiimbotUiState.Choose -> {
                         Text("Choose your printer.", style = MaterialTheme.typography.bodyMedium)
                         if (s.scanning) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            CircularProgressIndicator(Modifier.padding(4.dp), strokeWidth = 2.dp); Text("Scanning…", style = MaterialTheme.typography.bodySmall)
+                            MainspringLoader(Modifier.padding(4.dp), size = 28.dp); Text("Scanning…", style = MaterialTheme.typography.bodySmall)
                         }
                         s.devices.forEach { d ->
                             TextButton(onClick = { print(d) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("${d.name}  ·  ${d.address}") }
@@ -162,7 +162,7 @@ fun NiimbotPrintDialog(labels: List<NiimbotLabelData>, onDismiss: () -> Unit, au
                         s.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                     is NiimbotUiState.Working -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        CircularProgressIndicator(strokeWidth = 2.dp); Text(s.message, style = MaterialTheme.typography.bodyMedium)
+                        MainspringLoader(size = 28.dp); Text(s.message, style = MaterialTheme.typography.bodyMedium)
                     }
                     NiimbotUiState.Done -> Text(if (labels.size > 1) "${labels.size} labels sent to the printer." else "Label sent to the printer.", style = MaterialTheme.typography.bodyMedium)
                     is NiimbotUiState.Failed -> Text(s.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)

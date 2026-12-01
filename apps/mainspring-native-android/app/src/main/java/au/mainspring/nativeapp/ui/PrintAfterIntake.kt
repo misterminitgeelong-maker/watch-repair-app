@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,7 +78,7 @@ fun PrintAfterIntakeDialog(kind: IntakeTicketKind, jobIds: List<String>, apiBase
         text = {
             when {
                 busy -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CircularProgressIndicator(strokeWidth = 2.dp); Text("Preparing…", style = MaterialTheme.typography.bodyMedium)
+                    MainspringLoader(size = 28.dp); Text("Preparing…", style = MaterialTheme.typography.bodyMedium)
                 }
                 mode == PrintAfterIntakeMode.ERROR -> Text(error.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

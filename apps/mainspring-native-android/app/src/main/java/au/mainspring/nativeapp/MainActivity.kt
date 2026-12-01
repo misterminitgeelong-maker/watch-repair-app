@@ -80,7 +80,7 @@ class MainActivity : FragmentActivity() {
                         )
                         }
                         if(authState.loading) androidx.compose.material3.AlertDialog(onDismissRequest = {}, title = { Text("Switching shop…") },
-                            text = { androidx.compose.material3.CircularProgressIndicator() }, confirmButton = {})
+                            text = { au.mainspring.nativeapp.ui.MainspringLoader(size = 56.dp) }, confirmButton = {})
                     } else {
                         LoginScreen(
                             state = authState,

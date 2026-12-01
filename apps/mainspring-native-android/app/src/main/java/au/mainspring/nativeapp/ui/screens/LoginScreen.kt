@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -55,7 +54,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -88,6 +86,9 @@ import au.mainspring.nativeapp.BuildConfig
 import au.mainspring.nativeapp.LoginPrefs
 import androidx.compose.material3.Checkbox
 import au.mainspring.nativeapp.api.ApiClient
+import au.mainspring.nativeapp.ui.BadgeSpringPath
+import au.mainspring.nativeapp.ui.BadgeTicks
+import au.mainspring.nativeapp.ui.systemAnimationsOff
 
 /**
  * Sign-in in the "pill" style: soft lavender-grey ground, centred mark and two-line bold heading,
@@ -211,11 +212,9 @@ fun LoginScreen(
                     disabledContainerColor = accent.copy(alpha = 0.4f), disabledContentColor = Color.White),
                 elevation = null,
             ) {
+                // The logo above spins while signing in, so the button just says so rather than showing a second spinner.
                 if (state.loading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp).semantics { contentDescription = "Signing in" },
-                        strokeWidth = 2.dp, color = Color.White,
-                    )
+                    Text("Signing in…", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
                 } else {
                     Text("Sign in", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
                 }
@@ -225,17 +224,6 @@ fun LoginScreen(
     }
     }
 }
-
-/** Hour marks of the Mainspring badge, clockwise from 12: x1, y1, x2, y2, stroke width, alpha (badge viewBox units). */
-private val BadgeTicks = listOf(
-    floatArrayOf(118f, 31f, 118f, 42f, 2.5f, 1f), floatArrayOf(155f, 42f, 150f, 51f, 1f, 0.5f), floatArrayOf(182f, 68f, 174f, 73f, 1f, 0.5f),
-    floatArrayOf(181f, 105f, 192f, 105f, 2.5f, 1f), floatArrayOf(182f, 142f, 174f, 137f, 1f, 0.5f), floatArrayOf(155f, 168f, 150f, 159f, 1f, 0.5f),
-    floatArrayOf(118f, 168f, 118f, 179f, 2.5f, 1f), floatArrayOf(81f, 168f, 86f, 159f, 1f, 0.5f), floatArrayOf(54f, 142f, 62f, 137f, 1f, 0.5f),
-    floatArrayOf(44f, 105f, 55f, 105f, 2.5f, 1f), floatArrayOf(54f, 68f, 62f, 73f, 1f, 0.5f), floatArrayOf(81f, 42f, 86f, 51f, 1f, 0.5f),
-)
-
-/** The red half-spring from res/drawable/ic_launcher_vector.xml, drawn from the centre outward. */
-private const val BadgeSpringPath = "M 118 90 A 15 15 0 0 1 118 120 L 118 125 A 20 20 0 0 0 118 85 L 118 77 A 28 28 0 0 1 118 133 L 118 141 A 36 36 0 0 0 118 69 L 118 59 A 46 46 0 0 1 118 151"
 
 /**
  * The real Mainspring badge (same geometry as the launcher icon), assembled on first show: the dial fades and
@@ -279,11 +267,8 @@ private fun MainspringMark(windNotches: Int, signingIn: Boolean, failed: Boolean
     var lit by remember { mutableIntStateOf(-1) }
     var wasSigningIn by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
-    val context = LocalContext.current
     // Hand-driven frame loops below don't follow the system animation scale on their own, so check it once.
-    val motionOff = remember {
-        android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
+    val motionOff = systemAnimationsOff()
     LaunchedEffect(windNotches) {
         if (signingIn) return@LaunchedEffect
         val notches = windNotches.coerceAtMost(14)
