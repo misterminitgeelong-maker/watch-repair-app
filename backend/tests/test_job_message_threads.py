@@ -180,3 +180,21 @@ def test_thread_merges_mixed_tz_aware_and_naive_timestamps(client: TestClient):
         assert "Sounds good" in bodies
         assert all(m.created_at.tzinfo is not None for m in thread)
         assert bodies.index("Quote sent") < bodies.index("Sounds good")
+
+
+def test_typed_message_shows_once_in_thread(client: TestClient):
+    """A typed reply is stored as a JobMessage plus an SmsLog audit row; the thread
+    must show it once, as the manual message (not also as an 'automatic' one)."""
+    headers = _bootstrap_tenant(client)
+    customer_id, _tenant_id = _customer(client, headers, "0400555666")
+    job_id = _watch_job(client, headers, customer_id, "Typed reply")
+
+    sent = client.post(
+        f"/v1/repair-jobs/{job_id}/messages", headers=headers, json={"body": "Ready next Wednesday"}
+    )
+    assert sent.status_code == 201, sent.text
+
+    thread = client.get(f"/v1/repair-jobs/{job_id}/messages", headers=headers).json()
+    matching = [m for m in thread if m["body"] == "Ready next Wednesday"]
+    assert len(matching) == 1, matching
+    assert matching[0]["direction"] == "outbound"
