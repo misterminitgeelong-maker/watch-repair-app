@@ -83,6 +83,24 @@ def build_job_thread(
             if phones_match(row.to_phone, customer_phone):
                 automated[row.id] = row
 
+    # A typed (custom) message is stored twice by design: a JobMessage for the thread
+    # and an SmsLog audit row. Show it once, as the manual message, so it is not
+    # duplicated or mislabelled "Automatic notification".
+    manual_keys = {
+        (m.to_phone, (m.body or "").strip(), _as_utc(m.created_at))
+        for m in manual.values() if m.direction == "outbound"
+    }
+
+    def _is_manual_twin(s: SmsLog) -> bool:
+        if s.event != "custom_message":
+            return False
+        body = (s.body or "").strip()
+        when = _as_utc(s.created_at)
+        return any(
+            to == s.to_phone and b == body and abs((when - t).total_seconds()) <= 120
+            for to, b, t in manual_keys
+        )
+
     thread: list[JobThreadMessage] = []
     for m in manual.values():
         thread.append(JobThreadMessage(
@@ -94,6 +112,8 @@ def build_job_thread(
             created_at=_as_utc(m.created_at),
         ))
     for s in automated.values():
+        if _is_manual_twin(s):
+            continue
         thread.append(JobThreadMessage(
             id=s.id,
             direction="system",
