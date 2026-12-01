@@ -98,7 +98,9 @@ export default function ShopStaffLoginPage() {
   }
 
   const shopName = info.data?.shop_name
-  const badLink = !!shopFromUrl && info.isError
+  // A shop with no registered mobiles yet still gets the form (the code is only
+  // ever sent to a registered number), so the page never says whether a shop exists.
+  const badLink = false
 
   return (
     <div
@@ -112,7 +114,7 @@ export default function ShopStaffLoginPage() {
           <span className="text-sm font-medium">Shop sign in</span>
         </div>
 
-        {shopFromUrl && info.isLoading && (
+        {shopFromUrl && info.isLoading && !info.isError && (
           <Card className="p-8">
             <Spinner />
           </Card>
@@ -130,7 +132,7 @@ export default function ShopStaffLoginPage() {
           </Card>
         )}
 
-        {!badLink && !(shopFromUrl && info.isLoading) && (
+        {!badLink && !(shopFromUrl && info.isLoading && !info.isError) && (
           <Card className="p-8">
             <h1 className="text-xl font-bold mb-1" style={{ color: 'var(--ms-text)' }}>
               {shopName ? `Sign in to ${shopName}` : 'Sign in'}

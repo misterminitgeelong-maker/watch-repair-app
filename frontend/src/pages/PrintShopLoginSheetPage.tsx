@@ -41,23 +41,53 @@ export default function PrintShopLoginSheetPage() {
         {Array.from({ length: CARDS_PER_PAGE }).map((_, i) => (
           <div
             key={i}
-            className="flex items-center gap-[3mm] overflow-hidden"
-            style={{ width: '90mm', height: '55mm', padding: '4mm', border: '0.2mm dashed #999', boxSizing: 'border-box' }}
+            style={{
+              width: '90mm',
+              height: '55mm',
+              boxSizing: 'border-box',
+              position: 'relative',
+              overflow: 'hidden',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4.5mm',
+              padding: '0 5mm 0 0',
+              background: '#FFFFFF',
+              color: '#1B1A17',
+              outline: '0.2mm dashed #999',
+              fontFamily: 'Arial, Helvetica, sans-serif',
+              WebkitPrintColorAdjust: 'exact',
+              printColorAdjust: 'exact',
+            }}
           >
-            {qr ? (
-              <img src={qr} alt={`QR code to sign in as shop ${shopNumber}`} style={{ width: '32mm', height: '32mm', flexShrink: 0 }} />
-            ) : (
-              <div style={{ width: '32mm', height: '32mm', flexShrink: 0 }} />
-            )}
-            <div style={{ fontSize: '8pt', lineHeight: 1.25 }}>
-              <img src="/mainspring-logo.svg" alt="Mainspring" style={{ width: '24mm', marginBottom: '1.5mm' }} />
-              <p style={{ fontSize: '10pt', fontWeight: 700 }}>Book a mobile locksmith</p>
-              <p style={{ marginBottom: '1.5mm' }}>
+            <div style={{ position: 'absolute', left: 0, top: 0, right: 0, height: '1.2mm', background: '#D2361B' }} />
+            <div style={{ position: 'absolute', left: 0, bottom: 0, right: 0, height: '0.4mm', background: '#E9D9B4' }} />
+            <div style={{ background: '#FDEEE9', alignSelf: 'stretch', display: 'flex', alignItems: 'center', padding: '0 4.5mm', flexShrink: 0 }}>
+              <div style={{ background: '#fff', borderRadius: '3mm', padding: '2mm', lineHeight: 0, boxShadow: '0 0.3mm 1mm rgba(0,0,0,0.08)' }}>
+              {qr ? (
+                <img src={qr} alt={`QR code to sign in as shop ${shopNumber}`} style={{ width: '31mm', height: '31mm' }} />
+              ) : (
+                <div style={{ width: '31mm', height: '31mm' }} />
+              )}
+              </div>
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <p style={{ fontSize: '6.5pt', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#D2361B', margin: 0 }}>
+                Scan to book
+              </p>
+              <p style={{ fontSize: '12.5pt', fontWeight: 700, lineHeight: 1.1, margin: '1mm 0 1.6mm' }}>
+                Mobile locksmith bookings
+              </p>
+              <p style={{ fontSize: '8pt', margin: '0 0 2.2mm', color: '#3A372F' }}>
                 {shopName ? `${shopName} · ` : ''}Shop #{shopNumber}
               </p>
-              <p>1. Scan with your phone camera</p>
-              <p>2. Enter your mobile number</p>
-              <p>3. Enter the 6-digit text code</p>
+              <ol style={{ listStyle: 'none', margin: 0, padding: 0, fontSize: '7pt', lineHeight: 1.45, color: '#55514A' }}>
+                <li>① Scan with your camera</li>
+                <li>② Enter your mobile number</li>
+                <li>③ Enter the 6-digit text code</li>
+              </ol>
+              <p style={{ fontSize: '6pt', margin: '2.2mm 0 0', color: '#9A958A', letterSpacing: '0.05em' }}>
+                mainspring.au
+              </p>
             </div>
           </div>
         ))}
