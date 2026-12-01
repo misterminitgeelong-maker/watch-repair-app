@@ -53,11 +53,12 @@ type NavLinkItem = {
   icon: typeof LayoutDashboard
   feature?: FeatureKey
   title?: string
+  end?: boolean
 }
 
 const bookingOnlyNav: NavLinkItem[] = [
-  { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
-  { to: '/shop-mobile-bookings', label: 'Book mobile', icon: KeyRound, feature: 'shop_mobile_booking' },
+  { to: '/shop-mobile-bookings', label: 'Book', icon: KeyRound, feature: 'shop_mobile_booking', end: true },
+  { to: '/shop-mobile-bookings/status', label: 'Status', icon: ClipboardList, feature: 'shop_mobile_booking' },
   { to: '/inbox', label: 'Inbox', icon: Inbox, title: 'Booking updates and messages from the Support office' },
   { to: '/messages', label: 'Messages', icon: MessageSquare, title: 'Message other shops, operators and the Support office' },
   { to: '/accounts', label: 'Account', icon: UserCog },
@@ -262,7 +263,7 @@ export default function Sidebar({ className, mobile = false, onNavigate, onClose
             key={item.to}
             to={item.to}
             title={item.title}
-            end={item.to === '/'}
+            end={item.end ?? item.to === '/'}
             onClick={onNavigate}
             className={({ isActive }) => linkClasses(isActive)}
             style={({ isActive }) => linkStyle(isActive)}

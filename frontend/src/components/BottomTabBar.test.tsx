@@ -28,7 +28,7 @@ describe('phone messaging navigation', () => {
   it('gives booking-only Minit shops a direct Messages tab', () => {
     show(true)
     expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('href', '/messages')
-    expect(screen.getByRole('link', { name: 'Book mobile' })).toHaveAttribute('href', '/shop-mobile-bookings')
+    expect(screen.getByRole('link', { name: 'Book' })).toHaveAttribute('href', '/shop-mobile-bookings')
     expect(screen.getByRole('link', { name: 'Inbox' })).toHaveAttribute('href', '/inbox')
     expect(screen.queryByRole('link', { name: 'Home' })).not.toBeInTheDocument()
   })

@@ -208,6 +208,9 @@ export default function LoginPage() {
               <ArrowLeft size={16} aria-hidden="true" /> Back to website
             </Link>
           )}
+          <Link to="/shop-login" className="ms-login-track">
+            Shop staff? Sign in with your mobile <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
           <Link to="/customer-portal" className="ms-login-track">
             Track a repair <ArrowUpRight size={14} aria-hidden="true" />
           </Link>

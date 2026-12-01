@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   cancelShopMobileBooking,
@@ -44,7 +46,44 @@ function statusVariant(status: string): 'default' | 'success' | 'warning' | 'dan
   return 'default'
 }
 
+
+/** Book / Status switcher shown on both shop screens. */
+export function ShopHomeTabs() {
+  const cls = ({ isActive }: { isActive: boolean }) =>
+    `flex-1 text-center rounded-lg px-4 py-3 text-base font-semibold min-h-11 ${isActive ? '' : 'opacity-80'}`
+  const style = (active: boolean) =>
+    active
+      ? { backgroundColor: 'var(--ms-accent)', color: '#fff' }
+      : { backgroundColor: 'var(--ms-surface)', color: 'var(--ms-text)', border: '1px solid var(--ms-border)' }
+  return (
+    <nav className="flex gap-2 mb-5" aria-label="Shop home">
+      <NavLink to="/shop-mobile-bookings" end className={cls} style={({ isActive }) => style(isActive)}>Book</NavLink>
+      <NavLink to="/shop-mobile-bookings/status" className={cls} style={({ isActive }) => style(isActive)}>Status</NavLink>
+    </nav>
+  )
+}
+
+/** First-screen hint so staff open Mainspring from the home screen next time. */
+function AddToHomeScreenTip() {
+  const { isIos, showInstallAffordance, promptInstall, dismissInstallPrompt } = useInstallPrompt()
+  if (!showInstallAffordance) return null
+  return (
+    <div className="mb-4 rounded-lg px-4 py-3 text-sm flex items-center justify-between gap-3" style={{ backgroundColor: 'var(--ms-accent-light)', color: 'var(--ms-text)' }}>
+      <span>
+        {isIos
+          ? 'Next time, open Mainspring from your home screen: tap Share, then Add to Home Screen.'
+          : 'Add Mainspring to your home screen so it is one tap next time.'}
+      </span>
+      <span className="flex gap-3 shrink-0">
+        {!isIos && <button type="button" className="font-semibold underline" onClick={() => void promptInstall()}>Add</button>}
+        <button type="button" className="underline" onClick={dismissInstallPrompt}>Not now</button>
+      </span>
+    </div>
+  )
+}
+
 export default function ShopMobileBookingsPage() {
+  const navigate = useNavigate()
   const qc = useQueryClient()
   const { tenantBusinessAddress } = useAuth()
   const [error, setError] = useState('')
@@ -98,11 +137,6 @@ export default function ShopMobileBookingsPage() {
     },
     [applyRoutingFromAddress],
   )
-
-  const { data: bookings = [], isLoading: listLoading } = useQuery({
-    queryKey: ['shop-mobile-bookings'],
-    queryFn: () => listShopMobileBookings().then(r => r.data.items),
-  })
 
   useEffect(() => {
     if (visitType === 'at_shop' && tenantBusinessAddress?.trim()) {
@@ -183,14 +217,9 @@ export default function ShopMobileBookingsPage() {
       setRoutingManualEdit(false)
       setRoutingFromAddress(false)
       qc.invalidateQueries({ queryKey: ['shop-mobile-bookings'] })
+      navigate('/shop-mobile-bookings/status')
     },
     onError: err => setError(getApiErrorMessage(err, 'Could not submit booking request.')),
-  })
-
-  const cancelMut = useMutation({
-    mutationFn: (id: string) => cancelShopMobileBooking(id).then(r => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['shop-mobile-bookings'] }),
-    onError: err => setError(getApiErrorMessage(err, 'Could not cancel request.')),
   })
 
   const canSubmit =
@@ -202,6 +231,8 @@ export default function ShopMobileBookingsPage() {
 
   return (
     <div>
+      <ShopHomeTabs />
+      <AddToHomeScreenTip />
       <PageHeader title="Book mobile locksmith" />
       <p className="text-sm mb-5" style={{ color: 'var(--ms-text-muted)', marginTop: '-12px' }}>
         Submit a booking request — we route it to your network mobile operator automatically.
@@ -340,14 +371,40 @@ export default function ShopMobileBookingsPage() {
         </div>
       </Card>
 
+    </div>
+  )
+}
+
+export function ShopBookingStatusPage() {
+  const qc = useQueryClient()
+  const [error, setError] = useState('')
+  const { data: bookings = [], isLoading: listLoading } = useQuery({
+    queryKey: ['shop-mobile-bookings'],
+    queryFn: () => listShopMobileBookings().then(r => r.data.items),
+  })
+  const cancelMut = useMutation({
+    mutationFn: (id: string) => cancelShopMobileBooking(id).then(r => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['shop-mobile-bookings'] }),
+    onError: err => setError(getApiErrorMessage(err, 'Could not cancel request.')),
+  })
+  return (
+    <div>
+      <ShopHomeTabs />
+      <AddToHomeScreenTip />
+      <PageHeader title="Booking status" />
+      {error && (
+        <div className="mb-4 text-sm rounded-lg px-4 py-3" style={{ color: 'var(--ms-error)', backgroundColor: '#FDF0EE', border: '1px solid #E8B4AA' }}>
+          {error}
+        </div>
+      )}
       <Card>
         <div className="px-5 py-3.5" style={{ borderBottom: '1px solid var(--ms-border)' }}>
-          <h2 className="font-semibold" style={{ color: 'var(--ms-text)' }}>My booking requests</h2>
+          <h2 className="font-semibold" style={{ color: 'var(--ms-text)' }}>Your booking requests</h2>
         </div>
         {listLoading ? (
           <Spinner />
         ) : bookings.length === 0 ? (
-          <EmptyState message="No booking requests yet." />
+          <EmptyState message="No booking requests yet. Tap Book to make one." />
         ) : (
           <div className="divide-y" style={{ borderColor: 'var(--ms-border)' }}>
             {bookings.map((b: ShopMobileBooking) => (

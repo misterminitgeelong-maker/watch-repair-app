@@ -1154,6 +1154,36 @@ def send_portal_login_code(session: Session, *, tenant_id: UUID, to_phone: str, 
     return sms_status
 
 
+def send_shop_staff_login_code(session: Session, *, tenant_id: UUID, to_phone: str, shop_name: str, code: str) -> str:
+    """Text a shop staff member the code that signs them in to the shop's booking account."""
+    body = f"Mainspring: your sign-in code for {shop_name.strip() or 'your shop'} is {code}. It expires in 10 minutes."
+    _sid, sms_status = _logged_send(
+        session,
+        tenant_id=tenant_id,
+        repair_job_id=None,
+        to_phone=to_phone,
+        body=body,
+        event="shop_staff_login_code",
+    )
+    return sms_status
+
+
+def send_shop_staff_join_request(
+    session: Session, *, tenant_id: UUID, to_phone: str, shop_name: str, who: str, link: str
+) -> str:
+    """Text a registered staff member a one-tap link to approve a colleague's request to join."""
+    body = f"Mainspring: {who} asked to sign in to {shop_name.strip() or 'your shop'}. Only approve someone you know: {link}"
+    _sid, sms_status = _logged_send(
+        session,
+        tenant_id=tenant_id,
+        repair_job_id=None,
+        to_phone=to_phone,
+        body=body,
+        event="shop_staff_join_request",
+    )
+    return sms_status
+
+
 def send_portal_access_code(session: Session, *, tenant_id: UUID, to_phone: str, shop_name: str, code: str) -> str:
     """Text the code that completes phone + ticket sign-in to the repair tracker."""
     body = f"{shop_name.strip() or 'Your repair shop'}: your repair tracker code is {code}. It expires in 10 minutes."

@@ -521,6 +521,7 @@ def _issue_session_tokens(
     role: str,
     request: Request | None = None,
     previous_jti: str | None = None,
+    refresh_minutes: int | None = None,
 ) -> tuple[str, int, str, int]:
     """Create an access+refresh token pair backed by a persisted RefreshSession.
 
@@ -536,6 +537,8 @@ def _issue_session_tokens(
     native_minutes = (
         settings.jwt_native_refresh_idle_days * 24 * 60 if _is_native_client(request) else None
     )
+    if refresh_minutes is not None:
+        native_minutes = refresh_minutes
     refresh, refresh_exp = create_refresh_token(
         tenant_id, user_id, role, sid=str(sid), jti=jti, expires_minutes=native_minutes
     )

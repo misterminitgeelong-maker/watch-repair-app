@@ -70,10 +70,10 @@ export default function BottomTabBar({ bookingOnly = false }: { bookingOnly?: bo
   const hasMobile = hasFeature('auto_key')
 
   const { primary: serviceTabs, overflow: overflowServiceTabs } = pickServiceTabs(hasWatch, hasShoe, hasMobile)
-  const primaryServiceTabs: TabItem[] = bookingOnly ? [{ to: '/messages', label: 'Messages', icon: MessageSquare }] : serviceTabs
+  const primaryServiceTabs: TabItem[] = bookingOnly ? [{ to: '/shop-mobile-bookings/status', label: 'Status', icon: ClipboardList }, { to: '/messages', label: 'Messages', icon: MessageSquare }] : serviceTabs
   const HomeIcon = bookingOnly ? KeyRound : LayoutDashboard
   const homePath = bookingOnly ? '/shop-mobile-bookings' : '/dashboard'
-  const homeLabel = bookingOnly ? 'Book mobile' : 'Home'
+  const homeLabel = bookingOnly ? 'Book' : 'Home'
 
   const moreMenuItems = (bookingOnly ? [
     { to: '/accounts', label: 'Settings', icon: UserCog },

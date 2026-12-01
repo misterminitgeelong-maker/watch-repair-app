@@ -248,6 +248,7 @@ def test_the_set_of_cross_tenant_modules_is_pinned():
         "platform_hqs",          # platform admin creates and configures company HQs (a new tenant plus its network)
         "shop_mobile_bookings",  # dispatch between a requesting and an operator shop
         "shop_owner_invites",    # onboards a shop that is not the caller's tenant
+        "shop_staff_login",      # public sign-in by shop number + mobile, and HQ registering staff mobiles on its linked shops
         "sms_usage",              # HQ owner or platform admin reads a linked operator's monthly SMS count
         "hq_billing",             # HQ owner or platform admin reads the bundled monthly operator invoice summary
     }

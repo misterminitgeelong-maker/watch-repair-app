@@ -100,7 +100,11 @@ const PublicEngravingOrderPage = lazyPage(() => import('@/pages/engraving/Public
 const PublicEngravingStatusPage = lazyPage(() => import('@/pages/engraving/PublicEngravingStatusPage'))
 const CustomerOrdersPage = lazyPage(() => import('@/pages/CustomerOrdersPage'))
 const ShopMobileBookingsPage = lazyPage(() => import('@/pages/ShopMobileBookingsPage'))
+const ShopBookingStatusPage = lazyPage(() => import('@/pages/ShopMobileBookingsPage').then(m => ({ default: m.ShopBookingStatusPage })))
 const ShopOwnerInvitePage = lazyPage(() => import('@/pages/ShopOwnerInvitePage'))
+const ShopStaffLoginPage = lazyPage(() => import('@/pages/ShopStaffLoginPage'))
+const ShopStaffApprovePage = lazyPage(() => import('@/pages/ShopStaffApprovePage'))
+const PrintShopLoginSheetPage = lazyPage(() => import('@/pages/PrintShopLoginSheetPage'))
 const HqOwnerInvitePage = lazyPage(() => import('@/pages/HqOwnerInvitePage'))
 const MinitOperationsPage = lazyPage(() => import('@/pages/minit/MinitOperationsPage'))
 const HqStockPage = lazyPage(() => import('@/pages/hq/HqStockPage'))
@@ -240,6 +244,10 @@ export default function App() {
             <Route path="/mobile-quote/:token" element={<MobileQuotePage />} />
             <Route path="/mobile-job-intake/:token" element={<MobileJobIntakePage />} />
             <Route path="/shop-invite/:token" element={<ShopOwnerInvitePage />} />
+            <Route path="/shop-login" element={<ShopStaffLoginPage />} />
+            <Route path="/shop-login/approve/:token" element={<ShopStaffApprovePage />} />
+            <Route path="/shop-login/:shopNumber" element={<ShopStaffLoginPage />} />
+            <Route path="/print/shop-login/:shopNumber" element={<PrintShopLoginSheetPage />} />
             <Route path="/hq-invite/:token" element={<HqOwnerInvitePage />} />
             <Route path="/intake" element={<PublicIntakePage />} />
             <Route path="/key-enquiry/:ingestId" element={<KeyEnquiryPage />} />
@@ -313,6 +321,7 @@ export default function App() {
               <Route path="minit/reports/mobile" element={<Navigate to="/minit/mobile-services" replace />} />
               <Route path="minit/troubleshooting" element={<MinitHqGate><MinitTroubleshootingPage /></MinitHqGate>} />
               <Route path="shop-mobile-bookings" element={<FeatureGate feature="shop_mobile_booking"><ShopMobileBookingsPage /></FeatureGate>} />
+              <Route path="shop-mobile-bookings/status" element={<FeatureGate feature="shop_mobile_booking"><ShopBookingStatusPage /></FeatureGate>} />
               <Route path="platform-admin" element={<Navigate to="/platform-admin/overview" replace />} />
               <Route path="platform-admin/:tab" element={<RequireRole role="platform_admin"><PlatformAdminUsersPage /></RequireRole>} />
               <Route path="shoe-repairs" element={<FeatureGate feature="shoe"><ShoeRepairsPage /></FeatureGate>} />
