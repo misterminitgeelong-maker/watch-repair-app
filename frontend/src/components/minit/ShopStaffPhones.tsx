@@ -65,10 +65,10 @@ export function ShopStaffPhones({ site }: { site: ParentAccountSite }) {
         </p>
         {sheetHref ? (
           <a href={sheetHref} target="_blank" rel="noreferrer" className="text-xs inline-flex items-center gap-1 underline" style={{ color: 'var(--ms-accent)' }}>
-            <Printer size={12} /> Print till sheet
+            <Printer size={12} /> Print till cards
           </a>
         ) : (
-          <span className="text-xs" style={{ color: 'var(--ms-text-muted)' }}>No shop number, so no till sheet</span>
+          <span className="text-xs" style={{ color: 'var(--ms-text-muted)' }}>No shop number, so no till cards</span>
         )}
       </div>
       {isLoading ? null : phones.length === 0 ? (
